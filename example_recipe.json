@@ -1,0 +1,93 @@
+{
+  "title": "Ostrich Cube Stir-Fry",
+  "subtitle": "with Portabellini Mushroom Sauce over Sweet Potato Chips",
+  "tags": ["Starch-free", "High protein", "20 min"],
+  "serves": "2 adults",
+  "prepTime": "5 min",
+  "cookTime": "20 min",
+  "ingredients": [
+    {
+      "group": "The Stir-Fry",
+      "items": [
+        { "qty": "All",     "name": "Ostrich cubes — pat dry before seasoning" },
+        { "qty": "1½ tsp",  "name": "Spice rub (paprika, garlic powder, cumin, cinnamon, salt, pepper)" },
+        { "qty": "1 tbsp",  "name": "Olive oil" }
+      ]
+    },
+    {
+      "group": "The Mushroom Sauce",
+      "items": [
+        { "qty": "1 punnet","name": "Portabellini mushrooms, thickly sliced" },
+        { "qty": "2 cloves","name": "Garlic, sliced" },
+        { "qty": "1 tbsp",  "name": "Worcestershire sauce" },
+        { "qty": "1 tsp",   "name": "Dijon mustard" },
+        { "qty": "100ml",   "name": "Boiling water" },
+        { "qty": "2 tbsp",  "name": "Plain Greek yoghurt — added OFF heat" },
+        { "qty": "1 tbsp",  "name": "Olive oil" },
+        { "qty": "Salt",    "name": "and black pepper" }
+      ]
+    },
+    {
+      "group": "The Sweet Potato Chips",
+      "items": [
+        { "qty": "1 portion", "name": "Frozen sweet potato chips per person" }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "num": 1,
+      "title": "Oven on — chips in first",
+      "body": "Preheat oven to 200°C or as per packet. Spread sweet potato chips in a single layer on a baking tray. Place in oven. Set timer 20 to 25 minutes.",
+      "tip": "Single layer is essential — overlapping chips steam instead of crisping. Shake the tray once halfway through."
+    },
+    {
+      "num": 2,
+      "title": "Mix the flavour builder",
+      "body": "Combine 1 tbsp Worcestershire sauce, 1 tsp Dijon mustard and 100ml boiling water in a cup. Stir and set aside.",
+      "tip": null
+    },
+    {
+      "num": 3,
+      "title": "Pat dry and season the cubes",
+      "body": "Pat all ostrich cubes completely dry with paper towel. Sprinkle spice rub over the cubes and toss to coat all sides. Press the rub in firmly. Leave 2 minutes while the pan heats.",
+      "tip": "Dry cubes sear. Wet cubes steam. Paper towel and 10 seconds is the difference between a golden crust and grey meat."
+    },
+    {
+      "num": 4,
+      "title": "Sear the ostrich cubes — 3 minutes only",
+      "body": "Heat 1 tbsp olive oil in a heavy pan on HIGH until smoking. Add ostrich cubes in a single layer — work in batches if needed. Sear 2 minutes without moving. Toss and sear 1 more minute. Cubes should have a dark crust and still be pink inside. Remove to a plate immediately.",
+      "tip": "3 minutes total maximum. Ostrich is so lean that past this point they become dry and tough. Slightly pink inside is correct — they finish in the sauce."
+    },
+    {
+      "num": 5,
+      "title": "Fry the mushrooms in the same pan",
+      "body": "Same pan, same high heat — do not wash it. Add 1 tbsp olive oil. Add sliced portabellini. Do not stir for 2 minutes — let them caramelise on one side. Toss and cook 2 more minutes. Add garlic — stir 30 seconds. Season with salt and pepper.",
+      "tip": "Thick slices hold their shape and give you proper meaty chunks. Do not stir early — the golden caramelised face is the flavour."
+    },
+    {
+      "num": 6,
+      "title": "Build the sauce",
+      "body": "Pour in the flavour builder mixture — it will sizzle aggressively. Scrape every dark bit from the bottom of the pan. Simmer on medium heat 2 to 3 minutes until reduced by half.",
+      "tip": "The dark bits are called fond — they are the most flavourful part of the entire dish. Scrape every single one off."
+    },
+    {
+      "num": 7,
+      "title": "Return ostrich and finish off the heat",
+      "body": "Add ostrich cubes back into the mushroom sauce. Toss to coat. Remove pan from heat completely. Stir in 2 tbsp plain Greek yoghurt. Sauce turns glossy and creamy. Taste and adjust seasoning.",
+      "tip": "Yoghurt off the heat only. Even residual heat can split it. Remove pan, wait a moment, then stir in."
+    },
+    {
+      "num": 8,
+      "title": "Plate up",
+      "body": "Arrange sweet potato chips across the base of the plate. Spoon the ostrich and mushroom sauce generously on top. The sauce soaks into the chips as you eat. Scatter fresh parsley over everything.",
+      "tip": null
+    }
+  ],
+  "notes": [
+    "Ostrich cubes must stay pink when removed from the pan — they finish cooking in the warm sauce off the heat.",
+    "Sweet potato chips have a GI of around 44 versus regular chips at 75+. One portion alongside protein is fine.",
+    "This mushroom yoghurt sauce works with any protein — ostrich steak, venison cubes, chicken strips or beef.",
+    "Check chip packet label — ingredients should be sweet potato, oil and salt only."
+  ]
+}

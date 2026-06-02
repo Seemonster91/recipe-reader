@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0D2B45">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Recipes">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>Sarel's Recipe Book</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy:    #0D2B45;
+      --green:   #1A8A60;
+      --green-p: #EEF8F3;
+      --amber:   #A05C00;
+      --amber-p: #FBF5EC;
+      --blue:    #1A5282;
+      --blue-p:  #EEF3F9;
+      --red:     #B03020;
+      --red-p:   #FBF0EE;
+      --gray:    #F4F4F4;
+      --border:  #DDDDDD;
+      --text:    #1A1A1A;
+      --muted:   #666666;
+      --white:   #FFFFFF;
+      --radius:  14px;
+      --shadow:  0 4px 20px rgba(0,0,0,0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--gray);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    /* ── SCREENS ── */
+    .screen { display: none; flex-direction: column; height: 100vh; overflow: hidden; }
+    .screen.active { display: flex; }
+
+    /* ── LOGIN ── */
+    #screen-login {
+      background: var(--navy);
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+    }
+    .login-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 30% 20%, #1A5282 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 80%, #1A8A60 0%, transparent 50%);
+      opacity: .35;
+    }
+    .login-card {
+      position: relative;
+      text-align: center;
+      padding: 48px 36px;
+      max-width: 360px;
+      width: 90%;
+    }
+    .login-icon {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      border-radius: 24px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 24px;
+      font-size: 40px;
+      box-shadow: 0 8px 32px rgba(26,138,96,.4);
+    }
+    .login-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      color: #fff;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    .login-sub {
+      font-size: 14px;
+      color: rgba(255,255,255,.55);
+      margin-bottom: 40px;
+      line-height: 1.6;
+    }
+    .btn-google {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      background: #fff;
+      color: #1A1A1A;
+      border: none;
+      border-radius: 50px;
+      padding: 16px 28px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 0 4px 16px rgba(0,0,0,.2);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn-google:active { transform: scale(.97); }
+    .btn-google svg { width: 22px; height: 22px; flex-shrink: 0; }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      background: var(--navy);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      height: 60px;
+      flex-shrink: 0;
+      gap: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.2);
+    }
+    .topbar-back {
+      background: rgba(255,255,255,.12);
+      border: none;
+      color: #fff;
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: background .15s;
+    }
+    .topbar-back:active { background: rgba(255,255,255,.22); }
+    .topbar-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: var(--green);
+      border: 2px solid rgba(255,255,255,.3);
+      cursor: pointer;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .topbar-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* ── SCROLL AREA ── */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px;
+    }
+
+    /* ── HOME — MEAL TYPE TILES ── */
+    .home-header {
+      padding: 20px 16px 8px;
+      flex-shrink: 0;
+    }
+    .home-greeting {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .home-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      color: var(--navy);
+    }
+    .category-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .category-tile {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 20px 16px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform .15s, box-shadow .15s;
+      border: 1.5px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+    .category-tile::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+    }
+    .category-tile.braai::before   { background: var(--red); }
+    .category-tile.slow::before    { background: var(--blue); }
+    .category-tile.stirfry::before { background: var(--green); }
+    .category-tile.oven::before    { background: var(--amber); }
+    .category-tile.onepot::before  { background: #6C3483; }
+    .category-tile:active { transform: scale(.97); box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+    .tile-emoji { font-size: 36px; margin-bottom: 10px; display: block; }
+    .tile-name {
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--navy);
+      margin-bottom: 3px;
+    }
+    .tile-count {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .tile-loading { color: var(--muted); font-size: 12px; font-style: italic; }
+
+    /* ── RECIPE LIST ── */
+    .recipe-list { display: flex; flex-direction: column; gap: 10px; }
+    .recipe-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 16px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: transform .15s;
+      border: 1.5px solid var(--border);
+    }
+    .recipe-card:active { transform: scale(.98); }
+    .recipe-card-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    .recipe-card-body { flex: 1; min-width: 0; }
+    .recipe-card-title {
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--navy);
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .recipe-card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .recipe-card-arrow { color: var(--muted); font-size: 18px; flex-shrink: 0; }
+
+    /* ── RECIPE DETAIL ── */
+    .detail-hero {
+      background: var(--navy);
+      padding: 20px 16px 16px;
+      flex-shrink: 0;
+    }
+    .detail-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      color: #fff;
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+    .detail-subtitle {
+      font-size: 13px;
+      color: rgba(255,255,255,.6);
+      margin-bottom: 14px;
+    }
+    .detail-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .meta-pill {
+      background: rgba(255,255,255,.15);
+      color: rgba(255,255,255,.9);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex;
+      background: var(--white);
+      border-bottom: 1.5px solid var(--border);
+      flex-shrink: 0;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 14px;
+      background: none;
+      border: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: color .15s, border-color .15s;
+    }
+    .tab-btn.active {
+      color: var(--navy);
+      border-bottom-color: var(--green);
+    }
+
+    /* ── INGREDIENTS ── */
+    .ing-group { margin-bottom: 20px; }
+    .ing-group-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ing-row {
+      display: flex;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: .5px solid var(--border);
+      align-items: baseline;
+    }
+    .ing-qty {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--green);
+      min-width: 70px;
+      flex-shrink: 0;
+    }
+    .ing-name {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* ── METHOD STEPS ── */
+    .step-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.06);
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      border: 1px solid var(--border);
+    }
+    .step-num {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      background: var(--navy);
+      color: #fff;
+      font-weight: 700;
+      font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-content { flex: 1; }
+    .step-title {
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--navy);
+      margin-bottom: 5px;
+      line-height: 1.35;
+    }
+    .step-body {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .step-tip {
+      margin-top: 10px;
+      padding: 8px 10px;
+      background: var(--amber-p);
+      border-left: 3px solid var(--amber);
+      border-radius: 0 8px 8px 0;
+      font-size: 12px;
+      color: var(--amber);
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    /* ── NOTES ── */
+    .notes-section { margin-top: 8px; }
+    .note-card {
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      line-height: 1.6;
+      border-left: 3px solid var(--green);
+      background: var(--green-p);
+      color: var(--green);
+    }
+
+    /* ── LOADING / EMPTY ── */
+    .loading-wrap {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 60px 20px;
+      gap: 14px;
+    }
+    .spinner {
+      width: 40px; height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { font-size: 14px; color: var(--muted); }
+    .empty-text {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    /* ── ERROR TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--red);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 1000;
+      transition: transform .3s;
+      white-space: nowrap;
+      box-shadow: 0 4px 20px rgba(0,0,0,.3);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── KEEP AWAKE INDICATOR (subtle) ── */
+    .awake-dot {
+      width: 7px; height: 7px;
+      background: var(--green);
+      border-radius: 50%;
+      flex-shrink: 0;
+      opacity: .7;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════ LOGIN SCREEN ════ -->
+<div id="screen-login" class="screen active">
+  <div class="login-bg"></div>
+  <div class="login-card">
+    <div class="login-icon">🍽️</div>
+    <div class="login-title">Sarel's<br>Recipe Book</div>
+    <div class="login-sub">Your personal collection of<br>diabetic-friendly recipes</div>
+    <button class="btn-google" id="btn-sign-in">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+      </svg>
+      Sign in with Google
+    </button>
+  </div>
+</div>
+
+<!-- ════ HOME SCREEN ════ -->
+<div id="screen-home" class="screen">
+  <div class="topbar">
+    <div class="topbar-title">Recipe Book</div>
+    <div class="awake-dot" title="Screen stay-awake active"></div>
+    <div class="topbar-avatar" id="home-avatar"><img id="avatar-img" src="" alt=""></div>
+  </div>
+  <div class="home-header">
+    <div class="home-greeting">What are you cooking?</div>
+    <div class="home-heading">Choose a category</div>
+  </div>
+  <div class="scroll-area">
+    <div class="category-grid" id="category-grid"></div>
+  </div>
+</div>
+
+<!-- ════ RECIPE LIST SCREEN ════ -->
+<div id="screen-list" class="screen">
+  <div class="topbar">
+    <button class="topbar-back" id="list-back">&#8592;</button>
+    <div class="topbar-title" id="list-title">Recipes</div>
+    <div class="awake-dot"></div>
+  </div>
+  <div class="scroll-area">
+    <div id="recipe-list-content"></div>
+  </div>
+</div>
+
+<!-- ════ RECIPE DETAIL SCREEN ════ -->
+<div id="screen-detail" class="screen">
+  <div class="topbar">
+    <button class="topbar-back" id="detail-back">&#8592;</button>
+    <div class="topbar-title" id="detail-topbar-title">Recipe</div>
+    <div class="awake-dot"></div>
+  </div>
+  <div class="detail-hero" id="detail-hero"></div>
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-ing" onclick="showTab('ing')">Ingredients</button>
+    <button class="tab-btn" id="tab-method" onclick="showTab('method')">Method</button>
+  </div>
+  <div class="scroll-area" id="tab-content"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Google Identity Services -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
+<script>
+// ══════════════════════════════════════════
+//  CONFIG — replace placeholders with your keys
+// ══════════════════════════════════════════
+const CONFIG = {
+  CLIENT_ID:       '88685748699-q05mfj8dpjnv24k6enfdlivb2g5ud3mo.apps.googleusercontent.com',
+  API_KEY:         'AIzaSyAAXHRUK5EGm0p3LYUlaDaRZZlxroa20Tg',
+  ROOT_FOLDER_ID:  '1szOrxoE_rw9Kvy6apH__lTj88lvm_rEJ',
+  SCOPES:          'https://www.googleapis.com/auth/drive.readonly',
+};
+
+// ══════════════════════════════════════════
+//  MEAL TYPE CATEGORIES
+// ══════════════════════════════════════════
+const CATEGORIES = [
+  { name: 'Braai',       emoji: '🔥', cls: 'braai',   folderName: 'Braai'        },
+  { name: 'Slow Cooker', emoji: '🍲', cls: 'slow',    folderName: 'Slow Cooker'  },
+  { name: 'Stir-fry',   emoji: '🥘', cls: 'stirfry', folderName: 'Stir-fry'     },
+  { name: 'Oven',        emoji: '🫕', cls: 'oven',    folderName: 'Oven'         },
+  { name: 'One-pot',     emoji: '🍳', cls: 'onepot',  folderName: 'One-pot'      },
+];
+
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+let state = {
+  accessToken:    null,
+  userProfile:    null,
+  folders:        {},   // folderName -> folderId
+  currentRecipes: [],
+  currentRecipe:  null,
+  currentTab:     'ing',
+};
+
+// ══════════════════════════════════════════
+//  SCREEN MANAGEMENT
+// ══════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+// ══════════════════════════════════════════
+//  WAKE LOCK — keep screen on
+// ══════════════════════════════════════════
+let wakeLock = null;
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator) {
+      wakeLock = await navigator.wakeLock.request('screen');
+    }
+  } catch(e) { /* silent fail — not all browsers support this */ }
+}
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState === 'visible') await requestWakeLock();
+});
+
+// ══════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ══════════════════════════════════════════
+//  DRIVE API HELPERS
+// ══════════════════════════════════════════
+async function driveGet(url) {
+  const res = await fetch(url, {
+    headers: { Authorization: 'Bearer ' + state.accessToken }
+  });
+  if (!res.ok) throw new Error('Drive API error ' + res.status);
+  return res.json();
+}
+
+async function listFiles(folderId, mimeType) {
+  const q = encodeURIComponent(`'${folderId}' in parents and mimeType='${mimeType}' and trashed=false`);
+  const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&key=${CONFIG.API_KEY}`;
+  const data = await driveGet(url);
+  return data.files || [];
+}
+
+async function getFileContent(fileId) {
+  const url = `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&key=${CONFIG.API_KEY}`;
+  const res = await fetch(url, {
+    headers: { Authorization: 'Bearer ' + state.accessToken }
+  });
+  if (!res.ok) throw new Error('Could not load recipe');
+  return res.text();
+}
+
+// ══════════════════════════════════════════
+//  LOAD ROOT SUBFOLDERS
+// ══════════════════════════════════════════
+async function loadFolders() {
+  try {
+    const folders = await listFiles(CONFIG.ROOT_FOLDER_ID, 'application/vnd.google-apps.folder');
+    folders.forEach(f => { state.folders[f.name] = f.id; });
+  } catch(e) {
+    showToast('Could not load folders from Drive');
+  }
+}
+
+// ══════════════════════════════════════════
+//  RENDER HOME
+// ══════════════════════════════════════════
+async function renderHome() {
+  showScreen('home');
+
+  // Avatar
+  if (state.userProfile?.picture) {
+    document.getElementById('avatar-img').src = state.userProfile.picture;
+  }
+
+  const grid = document.getElementById('category-grid');
+  grid.innerHTML = '';
+
+  // Load folder list first
+  await loadFolders();
+
+  CATEGORIES.forEach(cat => {
+    const folderId = state.folders[cat.folderName];
+    const tile = document.createElement('div');
+    tile.className = `category-tile ${cat.cls}`;
+    tile.innerHTML = `
+      <span class="tile-emoji">${cat.emoji}</span>
+      <div class="tile-name">${cat.name}</div>
+      <div class="tile-count" id="count-${cat.cls}">Loading...</div>
+    `;
+    tile.onclick = () => openCategory(cat);
+    grid.appendChild(tile);
+
+    // Load count async
+    if (folderId) {
+      listFiles(folderId, 'application/json').then(files => {
+        document.getElementById('count-' + cat.cls).textContent =
+          files.length === 1 ? '1 recipe' : `${files.length} recipes`;
+      }).catch(() => {
+        document.getElementById('count-' + cat.cls).textContent = 'Tap to browse';
+      });
+    } else {
+      document.getElementById('count-' + cat.cls).textContent = 'No folder found';
+    }
+  });
+}
+
+// ══════════════════════════════════════════
+//  OPEN CATEGORY
+// ══════════════════════════════════════════
+async function openCategory(cat) {
+  showScreen('list');
+  document.getElementById('list-title').textContent = cat.name;
+
+  const content = document.getElementById('recipe-list-content');
+  content.innerHTML = `<div class="loading-wrap"><div class="spinner"></div><div class="loading-text">Loading recipes...</div></div>`;
+
+  const folderId = state.folders[cat.folderName];
+  if (!folderId) {
+    content.innerHTML = `<div class="empty-text">No folder named "${cat.folderName}" found in your Drive.<br><br>Create a folder with that exact name inside your Recipe Main folder.</div>`;
+    return;
+  }
+
+  try {
+    const files = await listFiles(folderId, 'application/json');
+    if (files.length === 0) {
+      content.innerHTML = `<div class="empty-text">No recipes yet in ${cat.name}.<br><br>Add JSON recipe files to the ${cat.folderName} folder in Google Drive.</div>`;
+      return;
+    }
+    state.currentRecipes = files;
+
+    const list = document.createElement('div');
+    list.className = 'recipe-list';
+
+    files.sort((a,b) => a.name.localeCompare(b.name)).forEach(file => {
+      const card = document.createElement('div');
+      card.className = 'recipe-card';
+      const displayName = file.name.replace('.json','').replace(/_/g,' ');
+      card.innerHTML = `
+        <div class="recipe-card-icon" style="background:${cat.cls === 'braai' ? '#FBF0EE' : cat.cls === 'slow' ? '#EEF3F9' : cat.cls === 'stirfry' ? '#EEF8F3' : cat.cls === 'oven' ? '#FBF5EC' : '#F5EEF8'}">
+          ${cat.emoji}
+        </div>
+        <div class="recipe-card-body">
+          <div class="recipe-card-title">${displayName}</div>
+          <div class="recipe-card-sub">Tap to open</div>
+        </div>
+        <div class="recipe-card-arrow">›</div>
+      `;
+      card.onclick = () => openRecipe(file, cat);
+      list.appendChild(card);
+    });
+
+    content.innerHTML = '';
+    content.appendChild(list);
+  } catch(e) {
+    content.innerHTML = `<div class="empty-text">Could not load recipes.<br>${e.message}</div>`;
+  }
+}
+
+// ══════════════════════════════════════════
+//  OPEN RECIPE
+// ══════════════════════════════════════════
+async function openRecipe(file, cat) {
+  showScreen('detail');
+  document.getElementById('detail-topbar-title').textContent = '...';
+  document.getElementById('detail-hero').innerHTML = `<div class="loading-wrap" style="padding:20px"><div class="spinner"></div></div>`;
+  document.getElementById('tab-content').innerHTML = '';
+
+  try {
+    const raw = await getFileContent(file.id);
+    const recipe = JSON.parse(raw);
+    state.currentRecipe = recipe;
+    state.currentTab = 'ing';
+
+    // Hero
+    document.getElementById('detail-topbar-title').textContent = recipe.title || file.name;
+    const tags = (recipe.tags || []).map(t => `<span class="meta-pill">${t}</span>`).join('');
+    const metaItems = [
+      recipe.serves    && `<span class="meta-pill">👥 ${recipe.serves}</span>`,
+      recipe.prepTime  && `<span class="meta-pill">⏱ Prep ${recipe.prepTime}</span>`,
+      recipe.cookTime  && `<span class="meta-pill">🔥 Cook ${recipe.cookTime}</span>`,
+    ].filter(Boolean).join('');
+
+    document.getElementById('detail-hero').innerHTML = `
+      <div class="detail-title">${recipe.title || file.name.replace('.json','').replace(/_/g,' ')}</div>
+      ${recipe.subtitle ? `<div class="detail-subtitle">${recipe.subtitle}</div>` : ''}
+      <div class="detail-meta">${metaItems}${tags}</div>
+    `;
+
+    // Tabs
+    document.getElementById('tab-ing').classList.add('active');
+    document.getElementById('tab-method').classList.remove('active');
+    renderIngredients();
+
+  } catch(e) {
+    document.getElementById('detail-hero').innerHTML = `<div style="color:rgba(255,255,255,.7);padding:8px">Could not load recipe: ${e.message}</div>`;
+  }
+}
+
+// ══════════════════════════════════════════
+//  TAB SWITCHING
+// ══════════════════════════════════════════
+function showTab(tab) {
+  state.currentTab = tab;
+  document.getElementById('tab-ing').classList.toggle('active', tab === 'ing');
+  document.getElementById('tab-method').classList.toggle('active', tab === 'method');
+  if (tab === 'ing') renderIngredients();
+  else renderMethod();
+  document.getElementById('tab-content').scrollTop = 0;
+}
+
+function renderIngredients() {
+  const recipe = state.currentRecipe;
+  if (!recipe) return;
+  const content = document.getElementById('tab-content');
+
+  if (!recipe.ingredients || recipe.ingredients.length === 0) {
+    content.innerHTML = '<div class="empty-text">No ingredients listed.</div>';
+    return;
+  }
+
+  let html = '';
+  recipe.ingredients.forEach(group => {
+    html += `<div class="ing-group">`;
+    if (group.group) {
+      html += `<div class="ing-group-title">${group.group}</div>`;
+    }
+    const items = group.items || (Array.isArray(group) ? group : [group]);
+    items.forEach(item => {
+      html += `<div class="ing-row">
+        <span class="ing-qty">${item.qty || ''}</span>
+        <span class="ing-name">${item.name || ''}</span>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+
+  content.innerHTML = html;
+}
+
+function renderMethod() {
+  const recipe = state.currentRecipe;
+  if (!recipe) return;
+  const content = document.getElementById('tab-content');
+
+  if (!recipe.steps || recipe.steps.length === 0) {
+    content.innerHTML = '<div class="empty-text">No steps listed.</div>';
+    return;
+  }
+
+  let html = '';
+  recipe.steps.forEach(step => {
+    html += `<div class="step-card">
+      <div class="step-num">${step.num}</div>
+      <div class="step-content">
+        <div class="step-title">${step.title || ''}</div>
+        <div class="step-body">${step.body || ''}</div>
+        ${step.tip ? `<div class="step-tip">${step.tip}</div>` : ''}
+      </div>
+    </div>`;
+  });
+
+  // Notes section
+  if (recipe.notes && recipe.notes.length > 0) {
+    html += `<div class="notes-section">`;
+    recipe.notes.forEach(note => {
+      html += `<div class="note-card">${note}</div>`;
+    });
+    html += `</div>`;
+  }
+
+  content.innerHTML = html;
+}
+
+// ══════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════
+document.getElementById('list-back').onclick   = () => showScreen('home');
+document.getElementById('detail-back').onclick = () => showScreen('list');
+
+// ══════════════════════════════════════════
+//  GOOGLE AUTH
+// ══════════════════════════════════════════
+function initGoogleAuth() {
+  if (typeof google === 'undefined') {
+    setTimeout(initGoogleAuth, 300);
+    return;
+  }
+
+  const tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: CONFIG.CLIENT_ID,
+    scope: CONFIG.SCOPES,
+    callback: async (response) => {
+      if (response.error) {
+        showToast('Sign in failed: ' + response.error);
+        return;
+      }
+      state.accessToken = response.access_token;
+
+      // Get user profile
+      try {
+        const profileRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: { Authorization: 'Bearer ' + state.accessToken }
+        });
+        state.userProfile = await profileRes.json();
+      } catch(e) { /* profile optional */ }
+
+      await requestWakeLock();
+      await renderHome();
+    },
+  });
+
+  document.getElementById('btn-sign-in').onclick = () => {
+    tokenClient.requestAccessToken({ prompt: 'consent' });
+  };
+}
+
+// ══════════════════════════════════════════
+//  BOOT
+// ══════════════════════════════════════════
+window.onload = () => {
+  initGoogleAuth();
+};
+</script>
+</body>
+</html>
